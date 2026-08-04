@@ -1,0 +1,15 @@
+RewriteEngine On
+
+# Redirect URLs that explicitly include .php or .html to clean versions
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.(php|html)\s [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# Serve extensionless URLs by internally rewriting to .php if the file exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^\.]+)$ $1.php [L]
+
+# Serve extensionless URLs by internally rewriting to .html if the file exists
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^([^\.]+)$ $1.html [L]
