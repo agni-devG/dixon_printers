@@ -103,10 +103,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
-        setFormBusy(true);
 
         var formData = new FormData(form);
         var payload = Object.fromEntries(formData.entries());
+        setFormBusy(true);
 
         console.groupCollapsed('[Quote Form] Submit intercepted');
         console.log('Action:', form.action);
