@@ -187,14 +187,17 @@ function buildStatusRedirectUrl(string $baseUrl, string $status): string
 
 function writeFormDebugLog(string $message): void
 {
-    $logDir = __DIR__ . '/data';
-    if (!is_dir($logDir)) {
-        @mkdir($logDir, 0775, true);
+    $line = '[' . date('c') . '] ' . $message . PHP_EOL;
+    $paths = [
+        __DIR__ . '/form-debug.log',
+        __DIR__ . '/data/form-debug.log',
+    ];
+
+    foreach ($paths as $logPath) {
+        @file_put_contents($logPath, $line, FILE_APPEND);
     }
 
-    $logPath = $logDir . '/form-debug.log';
-    $line = '[' . date('c') . '] ' . $message . PHP_EOL;
-    @file_put_contents($logPath, $line, FILE_APPEND);
+    @error_log(trim($line));
 }
 
 $configPath = __DIR__ . '/private/form-private.php';
