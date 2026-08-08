@@ -76,8 +76,8 @@ if (!is_array($config)) {
     exit('Invalid private configuration file.');
 }
 
-$redirectUrl = (string) ($config['redirect_url'] ?? 'index.html#quote-form-section');
-$successRedirectUrl = (string) ($config['success_redirect_url'] ?? 'thankyou.html');
+$redirectUrl = (string) ($config['redirect_url'] ?? 'index#quote-form-section');
+$successRedirectUrl = (string) ($config['success_redirect_url'] ?? 'thankyou');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $redirectUrl);
