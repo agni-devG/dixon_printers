@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
+    console.log('[Quote Form] form-status.js loaded');
+
     var statusNode = document.getElementById('form-status-message');
     var form = document.getElementById('quote-form');
 
