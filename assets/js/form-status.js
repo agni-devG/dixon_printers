@@ -3,6 +3,67 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var statusNode = document.getElementById('form-status-message');
     var form = document.getElementById('quote-form');
+    var waitOverlay = null;
+
+    function createWaitOverlay() {
+        if (waitOverlay) {
+            return waitOverlay;
+        }
+
+        waitOverlay = document.createElement('div');
+        waitOverlay.className = 'form-wait-overlay';
+        waitOverlay.hidden = true;
+        waitOverlay.setAttribute('role', 'alertdialog');
+        waitOverlay.setAttribute('aria-live', 'assertive');
+        waitOverlay.innerHTML = '<div class="form-wait-dialog"><div class="form-wait-spinner" aria-hidden="true"></div><p>Please wait a moment. We are sending your request.</p></div>';
+        document.body.appendChild(waitOverlay);
+
+        return waitOverlay;
+    }
+
+    function setFormBusy(isBusy) {
+        var overlay = createWaitOverlay();
+        var submitButton = form ? form.querySelector('button[type="submit"]') : null;
+        var fieldNodes = form ? form.querySelectorAll('input, select, textarea, button') : [];
+
+        if (isBusy) {
+            overlay.hidden = false;
+            overlay.classList.add('is-active');
+            document.body.classList.add('is-form-busy');
+
+            fieldNodes.forEach(function (fieldNode) {
+                if (fieldNode !== submitButton && !fieldNode.hasAttribute('data-keep-enabled')) {
+                    fieldNode.disabled = true;
+                }
+            });
+
+            if (submitButton) {
+                submitButton.textContent = 'Please wait...';
+            }
+
+            if (form) {
+                form.setAttribute('aria-busy', 'true');
+            }
+
+            return;
+        }
+
+        overlay.classList.remove('is-active');
+        overlay.hidden = true;
+        document.body.classList.remove('is-form-busy');
+
+        fieldNodes.forEach(function (fieldNode) {
+            fieldNode.disabled = false;
+        });
+
+        if (submitButton) {
+            submitButton.textContent = 'Get your Free Quote';
+        }
+
+        if (form) {
+            form.removeAttribute('aria-busy');
+        }
+    }
 
     if (statusNode) {
         var params = new URLSearchParams(window.location.search);
@@ -29,6 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        setFormBusy(true);
 
         var formData = new FormData(form);
         var payload = Object.fromEntries(formData.entries());
@@ -62,9 +124,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             console.warn('[Quote Form] No final URL returned by the server.');
+            setFormBusy(false);
         } catch (error) {
             console.error('[Quote Form] Submit failed:', error);
             console.groupEnd();
+            setFormBusy(false);
         }
     });
 });

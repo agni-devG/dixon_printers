@@ -1215,6 +1215,50 @@ p{
     line-height: 1.35;
 }
 
+.form-wait-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(3px);
+}
+
+.form-wait-dialog{
+    width: min(100%, 420px);
+    border: 1px solid #000000;
+    background: #fff9dd;
+    box-shadow: -8px 8px 0 0 #000000;
+    padding: 28px 24px;
+    text-align: center;
+}
+
+.form-wait-dialog p{
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.form-wait-spinner{
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 5px solid rgba(0, 0, 0, 0.12);
+    border-top-color: #000000;
+    animation: formWaitSpin 0.9s linear infinite;
+}
+
+@keyframes formWaitSpin{
+    to{
+        transform: rotate(360deg);
+    }
+}
+
 .thankyou-page{
     margin: 0;
     background: var(--yellow);
