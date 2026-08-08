@@ -185,9 +185,22 @@ function buildStatusRedirectUrl(string $baseUrl, string $status): string
     return $baseUrl . $separator . 'status=' . urlencode($status) . $hash;
 }
 
+function writeFormDebugLog(string $message): void
+{
+    $logDir = __DIR__ . '/data';
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0775, true);
+    }
+
+    $logPath = $logDir . '/form-debug.log';
+    $line = '[' . date('c') . '] ' . $message . PHP_EOL;
+    @file_put_contents($logPath, $line, FILE_APPEND);
+}
+
 $configPath = __DIR__ . '/private/form-private.php';
 if (!file_exists($configPath)) {
     http_response_code(500);
+    writeFormDebugLog('Missing private configuration file.');
     exit('Missing private configuration file.');
 }
 
@@ -232,6 +245,7 @@ if ($quantity === '' || !ctype_digit($quantity) || (int)$quantity < 1) {
 }
 
 if ($errors) {
+    writeFormDebugLog('Validation failed: ' . implode(' | ', $errors));
     header('Location: ' . buildStatusRedirectUrl($redirectUrl, 'error'));
     exit;
 }
@@ -243,6 +257,7 @@ $subjectPrefix = (string)($config['subject_prefix'] ?? 'New Quote Request');
 
 if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL) || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
     http_response_code(500);
+    writeFormDebugLog('Invalid private email configuration.');
     exit('Invalid private email configuration.');
 }
 
@@ -260,6 +275,9 @@ $smtpEnabled = (bool)($smtpConfig['enabled'] ?? false);
 $mailSent = false;
 if ($smtpEnabled) {
     $mailSent = smtpSendMail($smtpConfig, $fromEmail, $fromName, $recipientEmail, $subject, $body);
+    writeFormDebugLog('SMTP attempted. enabled=yes result=' . ($mailSent ? 'sent' : 'failed'));
+} else {
+    writeFormDebugLog('SMTP skipped. enabled=no');
 }
 
 // Backup each lead to CSV even if mail fails.
@@ -280,9 +298,11 @@ if ($csvHandle !== false) {
 }
 
 if ($mailSent) {
+    writeFormDebugLog('Redirecting to success URL: ' . $successRedirectUrl);
     header('Location: ' . $successRedirectUrl);
     exit;
 }
 
+writeFormDebugLog('Redirecting to fallback URL: ' . buildStatusRedirectUrl($redirectUrl, 'saved'));
 header('Location: ' . buildStatusRedirectUrl($redirectUrl, 'saved'));
 exit;
