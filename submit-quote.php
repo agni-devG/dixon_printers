@@ -186,14 +186,12 @@ function buildStatusRedirectUrl(string $baseUrl, string $status): string
 }
 
 $configPath = __DIR__ . '/private/form-private.php';
-if (file_exists($configPath)) {
-    $config = require $configPath;
-    if (!is_array($config)) {
-        $config = [];
-    }
-} else {
-    $config = [];
+if (!file_exists($configPath)) {
+    http_response_code(500);
+    exit('Missing private configuration file.');
 }
+
+$config = require $configPath;
 
 $redirectUrl = (string)($config['redirect_url'] ?? 'index.html#quote-form-section');
 $successRedirectUrl = (string)($config['success_redirect_url'] ?? 'thankyou.html');
@@ -243,6 +241,11 @@ $fromEmail = (string)($config['from_email'] ?? '');
 $fromName = (string)($config['from_name'] ?? 'Dixon Printers Website');
 $subjectPrefix = (string)($config['subject_prefix'] ?? 'New Quote Request');
 
+if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL) || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+    http_response_code(500);
+    exit('Invalid private email configuration.');
+}
+
 $subject = $subjectPrefix . ' - ' . $name;
 $body = "New quote request received:\n\n"
     . "Name: {$name}\n"
@@ -253,13 +256,6 @@ $body = "New quote request received:\n\n"
 
 $smtpConfig = is_array($config['smtp'] ?? null) ? $config['smtp'] : [];
 $smtpEnabled = (bool)($smtpConfig['enabled'] ?? false);
-
-if (
-    $smtpEnabled
-    && (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL) || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL))
-) {
-    $smtpEnabled = false;
-}
 
 $mailSent = false;
 if ($smtpEnabled) {
@@ -288,5 +284,5 @@ if ($mailSent) {
     exit;
 }
 
-header('Location: ' . buildStatusRedirectUrl($successRedirectUrl, 'saved'));
+header('Location: ' . buildStatusRedirectUrl($redirectUrl, 'saved'));
 exit;

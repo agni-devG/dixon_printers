@@ -48,7 +48,7 @@ $checks = [
     'PHP version' => PHP_VERSION,
     'OpenSSL extension' => yesNo(extension_loaded('openssl')),
     'Sockets extension' => yesNo(extension_loaded('sockets')),
-    'File can read private config' => yesNo($configExists && is_readable($configPath)),
+    'Private config readable' => yesNo($configExists && is_readable($configPath)),
     'Data directory exists' => yesNo(is_dir(__DIR__ . '/data')),
     'Data directory writable' => yesNo(is_dir(__DIR__ . '/data') ? is_writable(__DIR__ . '/data') : false),
     'Redirect URL' => $redirectUrl,
@@ -69,7 +69,7 @@ if (!$configExists) {
 }
 
 if ($configExists && $configError !== '') {
-    $likelyProblems[] = 'The private config file exists but cannot be loaded correctly: ' . $configError;
+    $likelyProblems[] = 'The private config file exists but could not be loaded: ' . $configError;
 }
 
 if (!extension_loaded('openssl')) {
