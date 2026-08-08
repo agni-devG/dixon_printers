@@ -12,6 +12,10 @@ document.addEventListener('DOMContentLoaded', function () {
             statusNode.textContent = 'There was a problem with your submission. Please check all fields and try again.';
             statusNode.classList.add('is-error');
             statusNode.hidden = false;
+        } else if (status === 'sent') {
+            statusNode.textContent = 'Your request was sent successfully. We will reach out to you shortly.';
+            statusNode.classList.add('is-success');
+            statusNode.hidden = false;
         } else if (status === 'saved') {
             statusNode.textContent = 'Your request was saved, but we could not send it right now. Please try again in a moment.';
             statusNode.classList.add('is-error');

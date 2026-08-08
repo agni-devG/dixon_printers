@@ -155,5 +155,6 @@ if ($csvHandle !== false) {
     fclose($csvHandle);
 }
 
-header('Location: ' . buildStatusRedirectUrl($successRedirectUrl, 'saved'));
+$status = $mailSent ? 'sent' : 'saved';
+header('Location: ' . buildStatusRedirectUrl($successRedirectUrl, $status));
 exit;
