@@ -64,6 +64,24 @@ function buildStatusRedirectUrl(string $baseUrl, string $status): string
     return $baseUrl . $separator . 'status=' . urlencode($status) . $hash;
 }
 
+function buildRedirectUrl(string $baseUrl, array $params): string
+{
+    $hash = '';
+    $hashPos = strpos($baseUrl, '#');
+    if ($hashPos !== false) {
+        $hash = substr($baseUrl, $hashPos);
+        $baseUrl = substr($baseUrl, 0, $hashPos);
+    }
+
+    $query = http_build_query($params);
+    if ($query === '') {
+        return $baseUrl . $hash;
+    }
+
+    $separator = strpos($baseUrl, '?') !== false ? '&' : '?';
+    return $baseUrl . $separator . $query . $hash;
+}
+
 $configPath = __DIR__ . '/private/form-private.php';
 if (!file_exists($configPath)) {
     http_response_code(500);
@@ -100,7 +118,8 @@ if ($name === '') {
     $errors[] = 'Name is required.';
 }
 
-if ($whatsapp === '' || !preg_match('/^[0-9+\-\s()]{8,20}$/', $whatsapp)) {
+$whatsappDigits = preg_replace('/\D+/', '', $whatsapp);
+if ($whatsapp === '' || $whatsappDigits === null || strlen($whatsappDigits) < 8 || strlen($whatsappDigits) > 15) {
     $errors[] = 'Valid WhatsApp number is required.';
 }
 
@@ -109,14 +128,31 @@ if (!in_array($designsLower, ['yes', 'no'], true)) {
     $errors[] = 'Designs value must be yes or no.';
 }
 
-if ($quantity === '' || !ctype_digit($quantity) || (int) $quantity < 1) {
+$normalizedQuantity = str_replace([',', ' '], '', $quantity);
+if ($normalizedQuantity === '' || !preg_match('/^\d+$/', $normalizedQuantity) || (int) $normalizedQuantity < 1) {
     $errors[] = 'Quantity must be a positive number.';
 }
 
 if ($errors) {
-    header('Location: ' . buildStatusRedirectUrl($redirectUrl, 'error'));
+    $reason = 'validation';
+    if (in_array('Name is required.', $errors, true)) {
+        $reason = 'name';
+    } elseif (in_array('Valid WhatsApp number is required.', $errors, true)) {
+        $reason = 'whatsapp';
+    } elseif (in_array('Designs value must be yes or no.', $errors, true)) {
+        $reason = 'designs';
+    } elseif (in_array('Quantity must be a positive number.', $errors, true)) {
+        $reason = 'quantity';
+    }
+
+    header('Location: ' . buildRedirectUrl($redirectUrl, [
+        'status' => 'error',
+        'reason' => $reason,
+    ]));
     exit;
 }
+
+$quantity = $normalizedQuantity;
 
 $recipientEmail = (string) ($config['recipient_email'] ?? '');
 $fromEmail = (string) ($config['from_email'] ?? '');

@@ -68,9 +68,22 @@ document.addEventListener('DOMContentLoaded', function () {
     if (statusNode) {
         var params = new URLSearchParams(window.location.search);
         var status = params.get('status');
+        var reason = params.get('reason');
 
         if (status === 'error') {
-            statusNode.textContent = 'There was a problem with your submission. Please check all fields and try again.';
+            var errorMessage = 'There was a problem with your submission. Please check all fields and try again.';
+
+            if (reason === 'name') {
+                errorMessage = 'Please enter your name.';
+            } else if (reason === 'whatsapp') {
+                errorMessage = 'Please enter a valid WhatsApp number.';
+            } else if (reason === 'designs') {
+                errorMessage = 'Please select whether you have the designs.';
+            } else if (reason === 'quantity') {
+                errorMessage = 'Please enter a valid quantity (numbers only).';
+            }
+
+            statusNode.textContent = errorMessage;
             statusNode.classList.add('is-error');
             statusNode.hidden = false;
         } else if (status === 'sent') {
